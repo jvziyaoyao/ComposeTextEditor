@@ -238,6 +238,50 @@ class TextEditorState private constructor(
 				updateBookKeeping(LayoutUpdate.Reshape)
 			}
 		}
+	private var _codeFenceVerticalSpacing: Dp = 0.dp
+
+	var codeFenceVerticalSpacing: Dp
+		get() = _codeFenceVerticalSpacing
+		internal set(value) {
+			if (_codeFenceVerticalSpacing != value) {
+				_codeFenceVerticalSpacing = value
+				invalidateLayoutInputs()
+				updateBookKeeping(LayoutUpdate.Reshape)
+			}
+		}
+	private var _tableCellHorizontalPadding: Dp = 8.dp
+
+	var tableCellHorizontalPadding: Dp
+		get() = _tableCellHorizontalPadding
+		internal set(value) {
+			if (_tableCellHorizontalPadding != value) {
+				_tableCellHorizontalPadding = value
+				invalidateLayoutInputs()
+				updateBookKeeping(LayoutUpdate.Reshape)
+			}
+		}
+	private var _tableCellVerticalPadding: Dp = 4.dp
+
+	var tableCellVerticalPadding: Dp
+		get() = _tableCellVerticalPadding
+		internal set(value) {
+			if (_tableCellVerticalPadding != value) {
+				_tableCellVerticalPadding = value
+				invalidateLayoutInputs()
+				updateBookKeeping(LayoutUpdate.Reshape)
+			}
+		}
+	private var _tableVerticalSpacing: Dp = 0.dp
+
+	var tableVerticalSpacing: Dp
+		get() = _tableVerticalSpacing
+		internal set(value) {
+			if (_tableVerticalSpacing != value) {
+				_tableVerticalSpacing = value
+				invalidateLayoutInputs()
+				updateBookKeeping(LayoutUpdate.Reshape)
+			}
+		}
 	private var wraps by mutableStateOf(true)
 
 	/**
@@ -389,9 +433,19 @@ class TextEditorState private constructor(
 		internal set
 	var codeFenceBorderColor: Color by mutableStateOf(Color.Unspecified)
 		internal set
+	var codeFenceCornerRadius: Dp by mutableStateOf(0.dp)
+		internal set
+	var codeFenceBorderWidth: Dp by mutableStateOf(1.dp)
+		internal set
 	var tableBorderColor: Color by mutableStateOf(Color.Unspecified)
 		internal set
+	var tableBorderWidth: Dp by mutableStateOf(1.dp)
+		internal set
+	var tableCornerRadius: Dp by mutableStateOf(0.dp)
+		internal set
 	var tableHeaderBackgroundColor: Color by mutableStateOf(Color.Unspecified)
+		internal set
+	var tableCellBackgroundColor: Color by mutableStateOf(Color.Unspecified)
 		internal set
 	/**
 	 * The bounds an image block is drawn within, mirrored from
@@ -2021,6 +2075,22 @@ class TextEditorState private constructor(
 			_paragraphSpacing = style.paragraphSpacing
 			layoutInputsChanged = true
 		}
+		if (_codeFenceVerticalSpacing != style.codeFenceVerticalSpacing) {
+			_codeFenceVerticalSpacing = style.codeFenceVerticalSpacing
+			layoutInputsChanged = true
+		}
+		if (_tableCellHorizontalPadding != style.tableCellHorizontalPadding) {
+			_tableCellHorizontalPadding = style.tableCellHorizontalPadding
+			layoutInputsChanged = true
+		}
+		if (_tableCellVerticalPadding != style.tableCellVerticalPadding) {
+			_tableCellVerticalPadding = style.tableCellVerticalPadding
+			layoutInputsChanged = true
+		}
+		if (_tableVerticalSpacing != style.tableVerticalSpacing) {
+			_tableVerticalSpacing = style.tableVerticalSpacing
+			layoutInputsChanged = true
+		}
 		if (imageSize != style.imageSize) {
 			imageSize = style.imageSize
 			layoutInputsChanged = true
@@ -2032,8 +2102,13 @@ class TextEditorState private constructor(
 		if (orderedListMarkerColor != style.orderedListMarkerColor) orderedListMarkerColor = style.orderedListMarkerColor
 		if (codeFenceBackgroundColor != style.codeFenceBackgroundColor) codeFenceBackgroundColor = style.codeFenceBackgroundColor
 		if (codeFenceBorderColor != style.codeFenceBorderColor) codeFenceBorderColor = style.codeFenceBorderColor
+		if (codeFenceCornerRadius != style.codeFenceCornerRadius) codeFenceCornerRadius = style.codeFenceCornerRadius
+		if (codeFenceBorderWidth != style.codeFenceBorderWidth) codeFenceBorderWidth = style.codeFenceBorderWidth
 		if (tableBorderColor != style.tableBorderColor) tableBorderColor = style.tableBorderColor
+		if (tableBorderWidth != style.tableBorderWidth) tableBorderWidth = style.tableBorderWidth
+		if (tableCornerRadius != style.tableCornerRadius) tableCornerRadius = style.tableCornerRadius
 		if (tableHeaderBackgroundColor != style.tableHeaderBackgroundColor) tableHeaderBackgroundColor = style.tableHeaderBackgroundColor
+		if (tableCellBackgroundColor != style.tableCellBackgroundColor) tableCellBackgroundColor = style.tableCellBackgroundColor
 		if (contentWidthPx <= 1f || boundMeasurer == null) return
 
 		val targetSize = Size(contentWidthPx, Float.MAX_VALUE / 2)
@@ -2473,7 +2548,18 @@ class TextEditorState private constructor(
 	}
 
 	/** The inputs of one pass besides the shaping: density, viewport, the paragraph spacing in pixels, the wrapping and the image bounds. */
-	private fun lineInputs() = LineInputs(density, viewportSize.width, density?.run { paragraphSpacing.toPx() } ?: 0f, softWrap, viewportSize.height, imageSize)
+	private fun lineInputs() = LineInputs(
+		density = density,
+		width = viewportSize.width,
+		paragraphSpacing = density?.run { paragraphSpacing.toPx() } ?: 0f,
+		softWrap = softWrap,
+		viewportHeight = viewportSize.height,
+		imageSize = imageSize,
+		codeFenceVerticalSpacing = density?.run { codeFenceVerticalSpacing.toPx() } ?: 0f,
+		tableCellHorizontalPadding = density?.run { tableCellHorizontalPadding.toPx() } ?: tableCellHorizontalPadding.value,
+		tableCellVerticalPadding = density?.run { tableCellVerticalPadding.toPx() } ?: tableCellVerticalPadding.value,
+		tableVerticalSpacing = density?.run { tableVerticalSpacing.toPx() } ?: 0f,
+	)
 
 	/**
 	 * A long document's pass without the shaping: every line gets a provisional layout
