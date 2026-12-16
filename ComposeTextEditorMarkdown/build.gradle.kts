@@ -101,9 +101,10 @@ version = providers.gradleProperty("library.version").getOrElse("0.0.0-SNAPSHOT"
 
 mavenPublishing {
 	coordinates(artifactId = "composetexteditor-markdown")
-	publishToMavenCentral(automaticRelease = true)
-	signAllPublications()
-
+	if (!providers.gradleProperty("skipSigning").isPresent) {
+		publishToMavenCentral(automaticRelease = true)
+		signAllPublications()
+	}
 	pom {
 		name.set("Compose Text Editor Markdown")
 		description.set("Markdown import and export addon for Compose Text Editor.")
