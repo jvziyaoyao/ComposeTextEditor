@@ -951,7 +951,7 @@ class TextEditorState private constructor(
 	 * Density used by [BlockSpanStyle] spans to convert their intrinsic size to
 	 * pixels. Set by the host composable from [androidx.compose.ui.platform.LocalDensity].
 	 */
-	private var _density: Density? = null
+	private var _density: Density? by mutableStateOf(null)
 
 	internal var density: Density?
 		get() = _density
@@ -2109,6 +2109,9 @@ class TextEditorState private constructor(
 		if (tableCornerRadius != style.tableCornerRadius) tableCornerRadius = style.tableCornerRadius
 		if (tableHeaderBackgroundColor != style.tableHeaderBackgroundColor) tableHeaderBackgroundColor = style.tableHeaderBackgroundColor
 		if (tableCellBackgroundColor != style.tableCellBackgroundColor) tableCellBackgroundColor = style.tableCellBackgroundColor
+		if (layoutInputsChanged) {
+			invalidateLayoutInputs()
+		}
 		if (contentWidthPx <= 1f || boundMeasurer == null) return
 
 		val targetSize = Size(contentWidthPx, Float.MAX_VALUE / 2)
@@ -2117,7 +2120,9 @@ class TextEditorState private constructor(
 			viewportSize = targetSize
 		}
 		if (layoutInputsChanged || widthChanged || !rowsAreCurrent(contentWidthPx)) {
-			invalidateLayoutInputs()
+			if (!layoutInputsChanged) {
+				invalidateLayoutInputs()
+			}
 			updateBookKeeping(LayoutUpdate.Full)
 		}
 	}
