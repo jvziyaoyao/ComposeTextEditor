@@ -2038,7 +2038,7 @@ class TextEditorState private constructor(
 	internal fun firstRowTop(): Float {
 		val rows = (_lineOffsets as? RowList)?.takeIf { rowsFollowText && it.lineCount > 0 } ?: return 0f
 		val first = rows.layoutOf(0)
-		return (rows.lineTop(0) + first.spaceBefore + first.rowTops[0]).toFloat()
+		return (rows.lineTop(0) + (first.placement?.spaceBefore ?: 0f) + first.spaceBefore + first.rowTops[0]).toFloat()
 	}
 
 	/**
